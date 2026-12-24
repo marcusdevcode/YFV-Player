@@ -96,7 +96,7 @@ export default function PlaylistTrackList() {
 
   return (
     <aside className="sidebar">
-      <header className="side-head">
+      <header className="side-head" data-tauri-drag-region>
         <ThumbnailImage className="cover" path={cover} />
         <div className="side-title">
           <strong title={playlist.title}>{playlist.title}</strong>

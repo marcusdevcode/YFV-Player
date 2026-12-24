@@ -14,9 +14,11 @@
         "label": "main",
         "transparent": true,
         "acceptFirstMouse": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
         "width": 1280,
         "height": 800,
-        "minWidth": 640,
+        "minWidth": 600,
         "minHeight": 400,
         "backgroundColor": "#000000"
       }

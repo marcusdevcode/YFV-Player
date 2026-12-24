@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import settingsSchema from "../schemas/settings.schema.json";
 import { LOCALES } from "./locales";
+import { IS_MAC } from "./detectedPlatform";
+import { DEFAULT_WINDOW_LIMITS, checkedWindowLimits, type WindowSizeLimits } from "./windowSizeLimits";
 import { validate } from "./jsonSchemaValidator";
 import { tr } from "./translate";
 import { usePlaylistLibraryStore } from "./store/playlistLibraryStore";
@@ -17,6 +19,7 @@ interface Settings {
   language: string;
   theme: string;
   sidebar: { open: boolean; side: "left" | "right" };
+  window: WindowSizeLimits;
   player: { volume: number; muted: boolean; pauseVideoInBackground: boolean };
   downloads: DownloadSettings;
 }
@@ -29,6 +32,7 @@ function current(): Settings {
     language: ui.language,
     theme: useThemeStore.getState().selected,
     sidebar: { open: ui.sidebarOpen, side: ui.sidebarSide },
+    window: ui.windowLimits,
     player: { volume: player.volume, muted: player.muted, pauseVideoInBackground: player.pauseVideoInBackground },
     downloads: currentDownloadSettings(),
   };
@@ -39,6 +43,7 @@ function apply(s: Partial<Settings>) {
   if (s.language && LOCALES[s.language]) ui.language = s.language;
   if (s.sidebar?.open !== undefined) ui.sidebarOpen = s.sidebar.open;
   if (s.sidebar?.side) ui.sidebarSide = s.sidebar.side;
+  if (s.window) ui.windowLimits = checkedWindowLimits({ ...DEFAULT_WINDOW_LIMITS, ...s.window });
   useInterfaceStore.setState(ui);
   if (s.player?.volume !== undefined) usePlayerStore.setState({ volume: s.player.volume });
   if (s.player?.muted !== undefined) usePlayerStore.setState({ muted: s.player.muted });
@@ -124,7 +129,12 @@ export function startSavingSettings() {
   if (started) return; // React may run the startup effect twice in development
   started = true;
   useInterfaceStore.subscribe((s, p) => {
-    if (s.language !== p.language || s.sidebarOpen !== p.sidebarOpen || s.sidebarSide !== p.sidebarSide) void save();
+    const limitsChanged = s.windowLimits !== p.windowLimits;
+    // The window itself is handled in Rust (it also reads the limits from the settings file at startup).
+    if (limitsChanged && IS_MAC) {
+      void invoke("window_set_limits", { limits: s.windowLimits }).catch((e) => usePlaylistLibraryStore.getState().setNotice(String(e)));
+    }
+    if (limitsChanged || s.language !== p.language || s.sidebarOpen !== p.sidebarOpen || s.sidebarSide !== p.sidebarSide) void save();
   });
   usePlayerStore.subscribe((s, p) => {
     if (s.volume !== p.volume || s.muted !== p.muted || s.pauseVideoInBackground !== p.pauseVideoInBackground) void save();

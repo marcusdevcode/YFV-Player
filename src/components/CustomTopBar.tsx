@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { IS_MAC } from "../detectedPlatform";
 import { message } from "@tauri-apps/plugin-dialog";
 import { LOCALES } from "../locales";
 import { useT } from "../translate";
@@ -18,6 +20,7 @@ async function toggleFullscreen() {
   const win = getCurrentWindow();
   const next = !(await win.isFullscreen());
   if (next && document.documentElement.dataset.windowResizable === "no") await win.setResizable(true);
+  if (next && IS_MAC) await invoke("window_lift_max_size");
   await win.setFullscreen(next);
   usePlayerStore.getState().setFullscreen(next);
 }

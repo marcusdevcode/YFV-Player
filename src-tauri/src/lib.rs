@@ -1,4 +1,6 @@
 mod app_data;
+#[cfg(target_os = "macos")]
+mod window_geometry;
 mod youtube;
 mod media_server;
 mod mp4;
@@ -132,21 +134,6 @@ fn playback_allow_start(window: tauri::WebviewWindow) {
     let _ = window.eval("window.__startPlayback && window.__startPlayback()");
 }
 
-/// Development builds only: the tick of Dev -> "Windows-style menu bar", so the page can set it right after a reload.
-#[cfg(debug_assertions)]
-struct DevWindowsMenuTick(CheckMenuItem<tauri::Wry>);
-
-#[cfg(debug_assertions)]
-#[tauri::command]
-fn dev_set_windows_menu(checked: bool, tick: State<'_, DevWindowsMenuTick>) {
-    let _ = tick.0.set_checked(checked);
-}
-
-/// Release builds have no Dev menu: nothing to do.
-#[cfg(not(debug_assertions))]
-#[tauri::command]
-fn dev_set_windows_menu(_checked: bool) {}
-
 /// Show or hide the native menu bar of the window. The floating themes without a system title bar have their own
 /// menu bar in the page, so the native one is hidden there. (macOS has one menu for the whole screen: nothing to hide.)
 #[tauri::command]
@@ -229,6 +216,12 @@ pub fn run() {
         .manage(OpenState::default())
         .manage(app_data::PositionNote::default())
         .setup(|app| {
+            // macOS: the window's saved size and position, and its size limits.
+            #[cfg(target_os = "macos")]
+            {
+                app.manage(window_geometry::WindowGeometry::default());
+                window_geometry::restore_and_show(app.handle());
+            }
             let name = app.package_info().name.clone();
             let texts = MenuTexts::default();
             // A text in English now; the page switches the bar to the saved language at startup
@@ -416,15 +409,13 @@ pub fn run() {
             }
             #[allow(unused_mut)]
             let mut menu = menu.item(&file).item(&view).item(&download_menu).item(&window).item(&help);
-            // Development builds only (`npm run dev`): a "Dev" menu for trying things that need another platform, and the web inspector.
+            // Development builds only (`npm run dev`): a "Dev" menu with the web inspector.
             // Its texts are English on purpose: it is a tool for the developer, not part of the app that is released.
             #[cfg(debug_assertions)]
             {
-                let windows_menu = CheckMenuItemBuilder::with_id("dev-windows-menu", "Windows-style menu bar (custom bar)").build(app)?;
                 let inspector = MenuItemBuilder::with_id("dev-inspector", "Open Inspector").accelerator("CmdOrCtrl+Alt+I").build(app)?;
-                let dev_menu = SubmenuBuilder::new(app, "Dev").item(&windows_menu).separator().item(&inspector).build()?;
+                let dev_menu = SubmenuBuilder::new(app, "Dev").item(&inspector).build()?;
                 menu = menu.item(&dev_menu);
-                app.manage(DevWindowsMenuTick(windows_menu));
             }
             let menu = menu.build()?;
             app.set_menu(menu)?;
@@ -453,7 +444,6 @@ pub fn run() {
                     | "themes"
                     | "sidebar-left"
                     | "sidebar-right"
-                    | "dev-windows-menu"
             ) {
                 let _ = app.emit("menu", id);
             }
@@ -472,7 +462,11 @@ pub fn run() {
             app_data::library_load, app_data::library_save, app_data::thumbnail_save, app_data::thumbnail_import,
             app_data::thumbnail_delete, app_data::trash_files, app_data::text_file_read, app_data::text_file_write,
             app_data::settings_get, app_data::settings_set, app_data::settings_remove, app_data::theme_list, app_data::theme_save, app_data::theme_delete, app_data::language_list, app_data::language_save, app_data::language_delete,
-            app_data::position_note, menu_set_language, menu_set_sidebar_side, menu_set_visible, dev_set_windows_menu, playback_allow_start, debug_trace,
+            app_data::position_note, menu_set_language, menu_set_sidebar_side, menu_set_visible,
+            #[cfg(target_os = "macos")] window_geometry::window_set_limits,
+            #[cfg(target_os = "macos")] window_geometry::window_lift_max_size,
+            #[cfg(target_os = "macos")] window_geometry::window_reset_size,
+            playback_allow_start, debug_trace,
             youtube::youtube_commands::youtube_lookup, youtube::youtube_commands::downloads_configure,
             youtube::youtube_commands::downloads_snapshot, youtube::youtube_commands::downloads_enqueue,
             youtube::youtube_commands::downloads_move, youtube::youtube_commands::downloads_download_now,
@@ -481,12 +475,23 @@ pub fn run() {
             youtube::youtube_commands::downloads_cancel, youtube::youtube_commands::downloads_retry,
             youtube::youtube_commands::downloads_forget, youtube::youtube_commands::ytdlp_version,
             youtube::youtube_commands::ytdlp_update, youtube::youtube_commands::ytdlp_restore])
-        .build(tauri::generate_context!())
+        .build({
+            #[allow(unused_mut)]
+            let mut context = tauri::generate_context!();
+            // macOS: the window stays hidden until its saved size and position are restored.
+            #[cfg(target_os = "macos")]
+            if let Some(window) = context.config_mut().app.windows.first_mut() {
+                window.visible = false;
+            }
+            context
+        })
         .expect("error while building the application")
         .run(|app, event| {
             // The program is closing: write the last reported playback position to disk (once).
             if matches!(event, tauri::RunEvent::Exit) {
                 app_data::flush_position(app);
+                #[cfg(target_os = "macos")]
+                window_geometry::flush(app);
                 if let Some(engine) = app.try_state::<youtube::download_queue::DownloadEngine>() {
                     engine.shutdown();
                 }

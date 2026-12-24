@@ -1,14 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useInterfaceStore } from "../store/interfaceStore";
+import { IS_MAC } from "../detectedPlatform";
 import registry from "./registry.json";
 import type { Theme } from "./themeEngine";
 
-/** macOS has its menu bar at the top of the screen, so only Windows and Linux get the custom menu bar. */
-export const IS_MAC = navigator.userAgent.includes("Mac");
-
-/** The custom menu bar is used on Windows and Linux, and (development only, Dev menu) on macOS when asked for. */
-export const usesCustomMenuBar = () => !IS_MAC || useInterfaceStore.getState().devWindowsMenu;
+/** On macOS the window always keeps the system title bar, shadow and resizable edges: these theme settings do nothing there. */
+export const MAC_IGNORED_LAYOUT: readonly string[] = ["titleBar", "resizable", "cornerRadius", "shadowSize"];
 
 /** One setting of the floating window style, from the registry (src/theme/registry.json). */
 export interface LayoutField {
@@ -69,7 +66,8 @@ export function applyWindowLayout(theme: Theme, playerBackground: string) {
   const floating = theme.windowStyle === "experimental";
   const layout = layoutOf(theme);
   // With the system title bar the window has its own frame: no margin, rounding or shadow of ours.
-  const framed = floating && layout.titleBar;
+  // macOS always counts as framed: the system window with its own close, minimize and zoom buttons (they float over the page).
+  const framed = floating && (IS_MAC || layout.titleBar);
   const set = (name: string, value: string | number) => root.style.setProperty(`--layout-${name}`, String(value));
   set("margin", `${floating && !framed && layout.shadowSize > 0 ? Math.round(layout.shadowSize * 1.4 + 4) : 0}px`);
   set("window-radius", floating && !framed ? `${layout.cornerRadius}px` : "0px");
@@ -98,16 +96,20 @@ export function applyWindowLayout(theme: Theme, playerBackground: string) {
   root.dataset.windowStyle = floating ? "experimental" : "regular";
   // Without the system title bar the window gets its own menu bar (CustomTopBar), so the native one is hidden
   // (macOS keeps its menu at the top of the screen: hiding does not apply there).
-  root.dataset.customTopbar = floating && !framed && usesCustomMenuBar() ? "yes" : "no";
-  const resizable = !floating || layout.resizable;
+  const ownMenuBar = floating && !layout.titleBar && !IS_MAC;
+  root.dataset.customTopbar = ownMenuBar ? "yes" : "no";
+  const resizable = IS_MAC || !floating || layout.resizable;
   root.dataset.windowResizable = resizable ? "yes" : "no";
 
   const window = getCurrentWindow();
   const decorated = !floating || framed;
-  void invoke("menu_set_visible", { visible: !(floating && !framed && usesCustomMenuBar()) }).catch(() => {});
-  void window.setDecorations(decorated).catch(() => {});
-  void window.setShadow(decorated).catch(() => {});
-  void window.isFullscreen().then((full) => window.setResizable(resizable || full)).catch(() => {});
+  void invoke("menu_set_visible", { visible: !ownMenuBar }).catch(() => {});
+  // macOS: the window is created with all three and they are never changed (without the title bar it cannot be minimized).
+  if (!IS_MAC) {
+    void window.setDecorations(decorated).catch(() => {});
+    void window.setShadow(decorated).catch(() => {});
+    void window.isFullscreen().then((full) => window.setResizable(resizable || full)).catch(() => {});
+  }
   // The window's own background shows where the page has not been redrawn yet; transparent when floating.
   void window.setBackgroundColor(floating ? "#00000000" : playerBackground).catch(() => {});
 }

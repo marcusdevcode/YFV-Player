@@ -21,7 +21,8 @@ import {
   type IconSlot,
   type ThemeBase,
 } from "../theme/themeEngine";
-import { LAYOUT_FIELDS, layoutOf, type LayoutField } from "../theme/windowLayout";
+import { IS_MAC } from "../detectedPlatform";
+import { LAYOUT_FIELDS, MAC_IGNORED_LAYOUT, layoutOf, type LayoutField } from "../theme/windowLayout";
 import { IconByRef } from "./Icon";
 import ScrollArea from "./ScrollArea";
 import DropdownSelect from "./DropdownSelect";
@@ -283,7 +284,7 @@ export default function ThemesDialog() {
                 </DropdownSelect>
               </div>
             )}
-            {theme.windowStyle === "experimental" && LAYOUT_FIELDS.filter((f) => !PROGRESS_FIELDS.includes(f.id)).map(layoutRow)}
+            {theme.windowStyle === "experimental" && LAYOUT_FIELDS.filter((f) => !PROGRESS_FIELDS.includes(f.id) && !(IS_MAC && MAC_IGNORED_LAYOUT.includes(f.id))).map(layoutRow)}
           </section>
 
           <h3>{t("appearance.progressBar")}</h3>

@@ -2777,6 +2777,76 @@
             "A position you choose stays until you change the language; then it goes back to that language's default."
           ]
         },
+        "settings.window": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window",
+          "description": "The Settings dialog.",
+          "default": "Window",
+          "examples": [
+            "Window"
+          ]
+        },
+        "settings.window.minWidth": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window.minWidth",
+          "description": "The Settings dialog.",
+          "default": "Minimum width",
+          "examples": [
+            "Minimum width"
+          ]
+        },
+        "settings.window.minHeight": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window.minHeight",
+          "description": "The Settings dialog.",
+          "default": "Minimum height",
+          "examples": [
+            "Minimum height"
+          ]
+        },
+        "settings.window.maxWidth": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window.maxWidth",
+          "description": "The Settings dialog.",
+          "default": "Maximum width (0 = no limit)",
+          "examples": [
+            "Maximum width (0 = no limit)"
+          ]
+        },
+        "settings.window.maxHeight": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window.maxHeight",
+          "description": "The Settings dialog.",
+          "default": "Maximum height (0 = no limit)",
+          "examples": [
+            "Maximum height (0 = no limit)"
+          ]
+        },
+        "settings.window.hint": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window.hint",
+          "description": "The Settings dialog.",
+          "default": "The size and position of the window are remembered.",
+          "examples": [
+            "The size and position of the window are remembered."
+          ]
+        },
+        "settings.window.reset": {
+          "type": "string",
+          "minLength": 1,
+          "title": "settings.window.reset",
+          "description": "The Settings dialog.",
+          "default": "Reset window size",
+          "examples": [
+            "Reset window size"
+          ]
+        },
         "playlist.defaultName": {
           "type": "string",
           "minLength": 1,

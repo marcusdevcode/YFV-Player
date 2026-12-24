@@ -95,7 +95,8 @@ html[dir="rtl"] .progress-slider::-webkit-slider-runnable-track {
 /* ---- Layout: playlist badges | sidebar (320px) | stage ---- */
 .shell { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .shell.side-right { flex-direction: row-reverse; }
-.shell.is-fullscreen .dock, .shell.is-fullscreen .edge-tab { display: none; }
+/* Full screen: the panel and its tab stay usable; the tab fades away together with the player's controls. */
+.shell.is-fullscreen .stage:has(.player.hide-interface) .edge-tab:not(:hover) { opacity: 0 !important; pointer-events: none; }
 
 /* The playlist panel (badges + 320px track list). It slides in from, and out to, its own edge:
    the box shrinks to nothing while the content moves toward the edge at the same time. */
@@ -317,7 +318,16 @@ html[data-window-style="experimental"] .app {
   box-shadow: 0 calc(var(--layout-shadow) / 3) var(--layout-shadow) rgba(0, 0, 0, .4), 0 calc(var(--layout-shadow) / 10) calc(var(--layout-shadow) / 3) rgba(0, 0, 0, .25);
 }
 html[data-window-style="experimental"] :is(.stage, .player, .empty) { background: var(--stage-fill); }
-.window-drag-strip { position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 30; }
+/* macOS: the close, minimize and zoom buttons float over the top left corner, with no title bar behind them. The window is dragged by the
+   top of the video and of the badge column; a panel on the left keeps its badges below the buttons. */
+.titlebar-drag { position: absolute; top: 0; left: 0; right: 0; height: 28px; z-index: 20; }
+.dock-inner { position: relative; }
+.dock-inner > .titlebar-drag { right: auto; width: 64px; height: 34px; pointer-events: auto; }
+.side-right .dock-inner > .titlebar-drag { display: none; }
+html[data-platform="mac"][data-fullscreen="no"] .shell.side-left .badges { padding-top: 34px !important; }
+html[data-platform="mac"][data-fullscreen="no"][data-window-style="experimental"] .shell.side-left .dock-inner > .titlebar-drag { width: calc(64px + var(--layout-playlist-gap)); }
+html[data-platform="mac"][data-fullscreen="no"][data-window-style="experimental"] .shell.side-left .badges { padding-top: max(12px, calc(34px - var(--layout-playlist-gap))) !important; }
+
 /* The custom menu bar (src/components/CustomTopBar.tsx) is the top row of the window; the player and playlist sit below it. */
 .custom-topbar { flex: none; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 10px; position: relative; z-index: 40; box-sizing: border-box; color: var(--text); background: var(--panel-fill, var(--panel)); border-bottom: var(--panel-line, 1px solid var(--border)); }
 .topbar-menus { display: flex; gap: 2px; }
@@ -552,7 +562,6 @@ html[data-frame="terminal"][data-window-style] .custom-topbar .topbar-entry:hove
 html[data-frame="terminal"][data-window-style] .topbar-dropdown { background: var(--accent-text); color: var(--accent); border: 2px solid var(--accent); border-radius: 0; box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent); }
 html[data-frame="terminal"][data-window-style] .topbar-dropdown .topbar-entry { color: var(--accent); }
 html[data-frame="terminal"][data-window-style] .topbar-separator { background: var(--accent); }
-html[data-frame="terminal"][data-window-style] .window-drag-strip { position: static; flex: none; height: 22px; background: var(--accent); }
 /* Panels and dialogs: square, bordered by thin lines */
 html[data-frame="terminal"][data-window-style] :is(.badges, .sidebar, .controls, :where(.volume.open), .modal, .context-menu, .row-menu, .download-popup, .update-banner, .notice) {
   border: 2px solid var(--accent); border-radius: 0; backdrop-filter: none; box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);

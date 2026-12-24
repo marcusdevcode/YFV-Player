@@ -62,6 +62,42 @@
       },
       "additionalProperties": false
     },
+    "window": {
+      "type": "object",
+      "title": "Window size limits",
+      "description": "Smallest and largest size of the window, in pixels.",
+      "properties": {
+        "minWidth": {
+          "type": "integer",
+          "title": "Minimum width",
+          "description": "Smallest width of the window.",
+          "minimum": 320,
+          "default": 600
+        },
+        "minHeight": {
+          "type": "integer",
+          "title": "Minimum height",
+          "description": "Smallest height of the window.",
+          "minimum": 240,
+          "default": 400
+        },
+        "maxWidth": {
+          "type": "integer",
+          "title": "Maximum width",
+          "description": "Largest width of the window; 0 means no limit.",
+          "minimum": 0,
+          "default": 0
+        },
+        "maxHeight": {
+          "type": "integer",
+          "title": "Maximum height",
+          "description": "Largest height of the window; 0 means no limit.",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
     "player": {
       "type": "object",
       "title": "Player",

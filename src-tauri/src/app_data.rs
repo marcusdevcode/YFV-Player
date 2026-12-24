@@ -43,7 +43,7 @@ pub fn safe_name(id: &str) -> Result<String, String> {
     }
 }
 
-fn settings_file(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
+pub(crate) fn settings_file(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
     let dir = data_dir(app)?.join("settings");
     fs::create_dir_all(&dir).map_err(|e| format!("Cannot create the settings folder: {e}"))?;
     Ok(dir.join(format!("{}.json", safe_name(name)?)))

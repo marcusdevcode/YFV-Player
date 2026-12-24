@@ -174,7 +174,6 @@ macOS and Windows code signing (so the OS doesn't warn on first launch) needs se
 
 `npm run dev` adds a **Dev** menu to the menu bar (it is not in released builds):
 
-- **Windows-style menu bar (custom bar):** shows the Windows/Linux menu bar (the one drawn inside the window) on this platform too, for floating themes without a system title bar, so you can check how it looks and works on macOS. The tick shows whether it is on, and the choice is remembered across page reloads (a theme change reloads the page).
 - **Open Inspector** (Cmd/Ctrl+Alt+I): opens the web inspector.
 
 The system's right-click menu is off everywhere (the app has its own context menus), so use the Dev menu for the inspector.

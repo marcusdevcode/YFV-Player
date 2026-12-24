@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { IS_MAC } from "../detectedPlatform";
 import { locateTrack, usePlaylistLibraryStore } from "../store/playlistLibraryStore";
 import { SHOW_PREVIEW_BUTTON } from "../featureFlags";
 import { tr, useT } from "../translate";
@@ -514,6 +515,7 @@ export default function Player() {
       if (next && document.documentElement.dataset.windowResizable === "no") await win.setResizable(true);
       // One request only: asking again while the system is still animating the switch can turn it round (it would then look as if the
       // click did nothing). The page follows the window through its resize events (see below).
+      if (next && IS_MAC) await invoke("window_lift_max_size");
       await win.setFullscreen(next);
       setFullscreen(next);
     } catch (e) {

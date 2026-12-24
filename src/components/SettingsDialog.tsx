@@ -15,6 +15,8 @@ import { exportTranslation, importTranslation, removeImportedTranslation } from 
 import { downloaderVersion, restoreDownloader, updateDownloader } from "../youtubeApi";
 import ScrollArea from "./ScrollArea";
 import DropdownSelect from "./DropdownSelect";
+import WindowSizeSettings from "./WindowSizeSettings";
+import { IS_MAC } from "../detectedPlatform";
 
 /** Settings: the language and where the playlist panel sits. */
 export default function SettingsDialog() {
@@ -88,6 +90,8 @@ export default function SettingsDialog() {
             onChange={(e) => usePlayerStore.getState().setPauseVideoInBackground(e.target.checked)}
           />
         </label>
+
+        {IS_MAC && <WindowSizeSettings />}
 
         <h3>{t("settings.downloads")}</h3>
         <label className="field">
