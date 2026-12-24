@@ -11,6 +11,7 @@ import { fileName } from "../filePaths";
 import { newId } from "../uniqueIds";
 import { openContextMenu } from "../store/contextMenuStore";
 import ConfirmDialog from "./ConfirmDialog";
+import RenameVideoDialog from "./RenameVideoDialog";
 import Icon from "./Icon";
 import ThumbnailImage from "./ThumbnailImage";
 import ScrollArea from "./ScrollArea";
@@ -27,6 +28,7 @@ export default function PlaylistTrackList() {
   const { t: tl, tn } = useT();
 
   const [menuId, setMenuId] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<Track | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Track | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
@@ -82,6 +84,15 @@ export default function PlaylistTrackList() {
     }
   }
 
+  /** Open the video's folder with the file selected. */
+  async function openFileLocation(track: Track) {
+    try {
+      await invoke("reveal_in_file_manager", { path: track.videoPath });
+    } catch (e) {
+      usePlaylistLibraryStore.getState().setNotice(tl("side.openLocationFailed", { error: String(e) }));
+    }
+  }
+
   async function deleteFiles(track: Track) {
     const files = [track.videoPath, ...(track.audioPath ? [track.audioPath] : [])];
     try {
@@ -134,6 +145,7 @@ export default function PlaylistTrackList() {
               onContextMenu={(e) =>
                 openContextMenu(e, [
                   { label: tl("player.play"), onSelect: () => lib.playTrack(playlist.id, t.id) },
+                  { label: tl("side.rename"), onSelect: () => setRenaming(t) },
                   "separator",
                   { label: tl("mgr.up"), disabled: i === 0, onSelect: () => lib.moveTrack(playlist.id, i, i - 1) },
                   { label: tl("mgr.down"), disabled: i === playlist.tracks.length - 1, onSelect: () => lib.moveTrack(playlist.id, i, i + 1) },
@@ -146,6 +158,8 @@ export default function PlaylistTrackList() {
                   "separator",
                   { label: tl("side.remove"), onSelect: () => lib.removeTrack(playlist.id, t.id) },
                   { label: tl("side.removeFiles"), danger: true, onSelect: () => (setDeleteError(null), setPendingDelete(t)) },
+                  "separator",
+                  { label: tl("side.openLocation"), disabled: !!t.download, onSelect: () => void openFileLocation(t) },
                 ])
               }
             >
@@ -189,6 +203,7 @@ export default function PlaylistTrackList() {
               </button>
               {menuId === t.id && (
                 <div className="row-menu" onClick={(e) => e.stopPropagation()}>
+                  <button onClick={() => (setRenaming(t), setMenuId(null))}>{tl("side.rename")}</button>
                   <button disabled={i === 0} onClick={() => (lib.moveTrack(playlist.id, i, i - 1), setMenuId(null))}>
                     {tl("mgr.up")}
                   </button>
@@ -218,6 +233,9 @@ export default function PlaylistTrackList() {
                   >
                     {tl("side.removeFiles")}
                   </button>
+                  <button disabled={!!t.download} onClick={() => (void openFileLocation(t), setMenuId(null))}>
+                    {tl("side.openLocation")}
+                  </button>
                 </div>
               )}
             </div>
@@ -225,6 +243,17 @@ export default function PlaylistTrackList() {
         })}
       </div>
 </ScrollArea>
+
+      {renaming && (
+        <RenameVideoDialog
+          title={renaming.title}
+          onCancel={() => setRenaming(null)}
+          onRename={(title) => {
+            lib.renameTrack(playlist.id, renaming.id, title);
+            setRenaming(null);
+          }}
+        />
+      )}
 
       {pendingDelete && (
         <ConfirmDialog

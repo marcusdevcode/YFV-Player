@@ -164,6 +164,7 @@ html[dir="rtl"] .progress-slider::-webkit-slider-runnable-track {
 .modal-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .row input[type="text"], .row input:not([type]), input.name { flex: 1; min-width: 0; }
+.rename-input { width: 100%; }
 input:not([type]), input[type="text"], select, .dropdown-select-trigger { padding: 7px 10px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
 button.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--accent-text); }
 .file-list { margin: 6px 0 0; padding-left: 18px; }

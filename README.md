@@ -6,7 +6,7 @@ A cross-platform desktop video player (macOS, Windows, Linux) that plays video a
 
 **What it does**
 - **Plays** video files, or a video with a separate audio file (the two play in sync, or File → Merge joins them into one MP4 without re-encoding). Remembers the position of every video, volume and settings; large files stream from disk, never loaded into memory.
-- **Playlists:** many named, colored playlists, drag and drop to add files, reorder (and reverse) tracks, loop a video or a whole playlist, thumbnails, import/export as `.json`. A playlist keeps playing to the next track even while the window is in the background.
+- **Playlists:** many named, colored playlists, drag and drop to add files, reorder (and reverse) tracks, rename a video in the list, open a video's file location with the file selected, loop a video or a whole playlist, thumbnails, import/export as `.json`. A playlist keeps playing to the next track even while the window is in the background.
 - **YouTube (optional):** search or paste a video, playlist or channel link, browse a channel's videos and playlists, pick the quality, and download. Downloads run in a queue in the background, one at a time, with priority, pause/resume, progress and automatic continuation after a lost connection.
 - **Looks:** themes (colors, icons, window style), including floating transparent rounded designs with their own menu bar; every theme exports and imports as a `.json` file. Several interface languages (English, Hebrew with right-to-left).
 - **Updates:** signed automatic updates from GitHub Releases.

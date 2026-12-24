@@ -2644,6 +2644,69 @@
             "Remove from playlist"
           ]
         },
+        "side.rename": {
+          "type": "string",
+          "minLength": 1,
+          "title": "side.rename",
+          "description": "The playlist panel.",
+          "default": "Rename…",
+          "examples": [
+            "Rename…"
+          ]
+        },
+        "side.openLocation": {
+          "type": "string",
+          "minLength": 1,
+          "title": "side.openLocation",
+          "description": "The playlist panel.",
+          "default": "Open file location",
+          "examples": [
+            "Open file location"
+          ]
+        },
+        "side.openLocationFailed": {
+          "type": "string",
+          "minLength": 1,
+          "title": "side.openLocationFailed",
+          "description": "The playlist panel. Keep the placeholders {error} in the text.",
+          "default": "Cannot open the file location: {error}",
+          "examples": [
+            "Cannot open the file location: {error}"
+          ],
+          "x-placeholders": [
+            "error"
+          ]
+        },
+        "side.renameTitle": {
+          "type": "string",
+          "minLength": 1,
+          "title": "side.renameTitle",
+          "description": "The playlist panel.",
+          "default": "Rename video",
+          "examples": [
+            "Rename video"
+          ]
+        },
+        "side.renameConfirm": {
+          "type": "string",
+          "minLength": 1,
+          "title": "side.renameConfirm",
+          "description": "The playlist panel.",
+          "default": "Rename",
+          "examples": [
+            "Rename"
+          ]
+        },
+        "side.renameHint": {
+          "type": "string",
+          "minLength": 1,
+          "title": "side.renameHint",
+          "description": "The playlist panel.",
+          "default": "Only the name in the playlist changes. The file keeps its name.",
+          "examples": [
+            "Only the name in the playlist changes. The file keeps its name."
+          ]
+        },
         "side.removeFiles": {
           "type": "string",
           "minLength": 1,

@@ -6,6 +6,7 @@ mod media_server;
 mod mp4;
 
 mod native_menu_texts;
+mod reveal_in_file_manager;
 use native_menu_texts::{menu_text, MenuTexts, LANGUAGES};
 
 use std::path::PathBuf;
@@ -459,6 +460,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![media_url, media_duration, merge_av, merge_cancel, launch_path, launch_audio,
+            reveal_in_file_manager::reveal_in_file_manager,
             app_data::library_load, app_data::library_save, app_data::thumbnail_save, app_data::thumbnail_import,
             app_data::thumbnail_delete, app_data::trash_files, app_data::text_file_read, app_data::text_file_write,
             app_data::settings_get, app_data::settings_set, app_data::settings_remove, app_data::theme_list, app_data::theme_save, app_data::theme_delete, app_data::language_list, app_data::language_save, app_data::language_delete,

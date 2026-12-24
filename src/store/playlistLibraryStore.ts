@@ -61,6 +61,8 @@ interface PlaylistLibraryState {
   addTracks: (playlistId: string, tracks: Track[]) => void;
   /** A YouTube download finished: the track gets its files and becomes playable. */
   completeDownloadedTrack: (playlistId: string, trackId: string, videoPath: string, audioPath?: string) => void;
+  /** Change the name shown in the playlist (the file keeps its name). An empty name changes nothing. */
+  renameTrack: (playlistId: string, trackId: string, title: string) => void;
   removeTrack: (playlistId: string, trackId: string) => void;
   moveTrack: (playlistId: string, from: number, to: number) => void;
   /** Turn the whole order around: the last video becomes the first. */
@@ -187,6 +189,10 @@ export const usePlaylistLibraryStore = create<PlaylistLibraryState>()((set, get)
           return { ...rest, videoPath, audioPath, thumbnail: undefined };
         }),
       })),
+    renameTrack: (playlistId, trackId, title) => {
+      const name = title.trim();
+      if (name) patch(playlistId, (p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === trackId ? { ...t, title: name } : t)) }));
+    },
     removeTrack: (playlistId, trackId) => {
       const track = get().playlists.find((p) => p.id === playlistId)?.tracks.find((t) => t.id === trackId);
       dropFile(track?.thumbnail);
